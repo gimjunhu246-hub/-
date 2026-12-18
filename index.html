@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>알바부족</title>
+<meta name="claude:search" content="대안학교 학생들이 여행 경비를 직접 벌기 위해 쓰는 알바부족 앱의 작동 프로토타입. 홈의 수입·지출 장부, 용돈부족 알바 공고와 정산, 알바배정, 고객신청, 멤버 관리 화면이 있고 초록색 모바일 UI로 되어 있다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green: #1D9E75; --green-light: #E1F5EE; --green-dark: #0F6E56;
+  --orange: #D85A30; --orange-light: #FAECE7; --orange-dark: #993C1D;
+  --red-light: #FCEBEB; --red-dark: #A32D2D;
+  --blue-light: #E6F1FB; --blue-dark: #185FA5;
+  --bg: #F7F7F5; --surface: #FFFFFF;
+  --border: rgba(0,0,0,0.09); --border-md: rgba(0,0,0,0.15);
+  --text: #1a1a1a; --text-2: #666; --text-3: #999;
+  --radius: 12px; --radius-sm: 8px;
+}
+body { font-family: -apple-system,'Pretendard',sans-serif; background:var(--bg); color:var(--text); font-size:15px; min-height:100vh; }
+
+/* AUTH */
+.auth-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem 1rem; }
+.auth-box { background:var(--surface); border-radius:20px; border:0.5px solid var(--border); padding:2rem 2rem 2.5rem; width:100%; max-width:380px; }
+.auth-logo { text-align:center; margin-bottom:1.8rem; }
+.auth-logo-icon { width:52px; height:52px; background:var(--green); border-radius:14px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px; }
+.auth-logo h1 { font-size:20px; font-weight:600; letter-spacing:-0.3px; }
+.auth-logo p { font-size:13px; color:var(--text-2); margin-top:3px; }
+.auth-tabs { display:flex; background:var(--bg); border-radius:var(--radius-sm); padding:3px; margin-bottom:1.4rem; gap:3px; }
+.auth-tab { flex:1; text-align:center; padding:7px; font-size:13px; border-radius:6px; cursor:pointer; color:var(--text-2); border:none; background:none; font-weight:500; }
+.auth-tab.active { background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,0.08); }
+.field { margin-bottom:12px; }
+.field label { display:block; font-size:12px; color:var(--text-2); margin-bottom:5px; font-weight:500; }
+.field input, .field select { width:100%; padding:10px 12px; border:0.5px solid var(--border-md); border-radius:var(--radius-sm); font-size:14px; background:var(--bg); color:var(--text); outline:none; transition:border 0.15s; }
+.field input:focus { border-color:var(--green); background:#fff; }
+.btn-primary { width:100%; padding:11px; background:var(--green); color:#fff; border:none; border-radius:var(--radius-sm); font-size:14px; font-weight:600; cursor:pointer; margin-top:4px; }
+.btn-primary:hover { background:var(--green-dark); }
+.auth-notice { background:#FFF8E7; border:0.5px solid #F0C040; border-radius:var(--radius-sm); padding:10px 12px; font-size:12px; color:#7A5C00; margin-top:12px; }
+.auth-error { background:var(--red-light); border:0.5px solid #F09595; border-radius:var(--radius-sm); padding:10px 12px; font-size:12px; color:var(--red-dark); margin-top:10px; display:none; }
+.pending-box { text-align:center; padding:2rem 1rem; }
+.pending-box h2 { font-size:17px; margin-bottom:6px; margin-top:12px; }
+.pending-box p { font-size:13px; color:var(--text-2); line-height:1.6; }
+.pending-box button { margin-top:1.2rem; background:none; border:0.5px solid var(--border-md); padding:8px 20px; border-radius:var(--radius-sm); font-size:13px; cursor:pointer; color:var(--text-2); }
+
+/* APP */
+.app { display:none; flex-direction:column; min-height:100vh; }
+.app.visible { display:flex; }
+.topbar { background:var(--surface); border-bottom:0.5px solid var(--border); padding:0 1rem; height:52px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+.topbar-logo { font-size:16px; font-weight:700; color:var(--green); display:flex; align-items:center; gap:7px; }
+.topbar-right { display:flex; align-items:center; gap:8px; }
+.user-badge { font-size:12px; color:var(--text-2); display:flex; align-items:center; gap:4px; }
+.leader-badge { background:var(--green-light); color:var(--green-dark); font-size:11px; padding:2px 7px; border-radius:99px; font-weight:600; }
+.logout-btn { background:none; border:0.5px solid var(--border-md); color:var(--text-2); cursor:pointer; display:flex; align-items:center; gap:5px; padding:5px 10px; border-radius:var(--radius-sm); font-size:12px; font-weight:500; }
+.logout-btn:hover { background:var(--bg); }
+.main-content { flex:1; padding:1rem; max-width:480px; margin:0 auto; width:100%; padding-bottom:80px; }
+
+/* BOTTOM NAV */
+.bottom-nav { background:var(--surface); border-top:0.5px solid var(--border); position:fixed; bottom:0; left:0; right:0; display:flex; z-index:100; }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 4px 10px; cursor:pointer; border:none; background:none; color:var(--text-3); font-size:10px; gap:3px; }
+.nav-item svg { width:22px; height:22px; stroke:var(--text-3); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:stroke 0.15s; }
+.nav-item.active { color:var(--green); }
+.nav-item.active svg { stroke:var(--green); }
+
+.page { display:none; }
+.page.active { display:block; }
+
+/* DASHBOARD */
+.section-label { font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; margin-top:1.2rem; }
+.cards-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.metric-card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:14px 12px; }
+.mc-label { font-size:11px; color:var(--text-3); margin-bottom:5px; }
+.mc-value { font-size:17px; font-weight:600; }
+.mc-value.green { color:var(--green-dark); }
+.mc-value.orange { color:var(--orange-dark); }
+.feed-wrap { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.feed-row { display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:0.5px solid var(--border); }
+.feed-row:last-child { border-bottom:none; }
+.feed-ico { width:30px; height:30px; border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.feed-ico.in { background:var(--green-light); }
+.feed-ico.out { background:var(--orange-light); }
+.feed-ico svg { width:14px; height:14px; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.feed-ico.in svg { stroke:var(--green-dark); }
+.feed-ico.out svg { stroke:var(--orange-dark); }
+.feed-text { flex:1; min-width:0; }
+.feed-desc { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.feed-date { font-size:11px; color:var(--text-3); margin-top:1px; }
+.feed-amt { font-size:13px; font-weight:600; flex-shrink:0; }
+.feed-amt.in { color:var(--green-dark); }
+.feed-amt.out { color:var(--orange-dark); }
+.empty-state { padding:2rem; text-align:center; color:var(--text-3); font-size:13px; }
+
+/* TX 입력 */
+.tx-add-card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+.tx-add-card .field { margin-bottom:8px; }
+.tx-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.btn-tx { padding:9px; border:none; border-radius:var(--radius-sm); font-size:13px; font-weight:600; cursor:pointer; width:100%; }
+.btn-tx.in { background:var(--green-light); color:var(--green-dark); }
+.btn-tx.out { background:var(--orange-light); color:var(--orange-dark); }
+
+/* STATS */
+.stats-card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:18px 14px; }
+.donut-wrap { position:relative; width:180px; height:180px; margin:0 auto 16px; }
+.donut-svg { width:100%; height:100%; transform:rotate(-90deg); }
+.donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.donut-center-label { font-size:11px; color:var(--text-3); margin-bottom:3px; }
+.donut-center-value { font-size:16px; font-weight:700; color:var(--text); }
+.donut-legend { display:flex; flex-direction:column; gap:8px; }
+.legend-row { display:flex; align-items:center; gap:8px; font-size:13px; }
+.legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.legend-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.legend-pct { color:var(--text-3); font-size:12px; flex-shrink:0; }
+.legend-amt { font-weight:600; flex-shrink:0; }
+
+/* YONGDON */
+.page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.page-title { font-size:18px; font-weight:700; letter-spacing:-0.3px; }
+.btn-add { background:var(--green); color:#fff; border:none; border-radius:var(--radius-sm); padding:7px 14px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; }
+.btn-add svg { width:14px; height:14px; stroke:#fff; fill:none; stroke-width:2.5; stroke-linecap:round; }
+.settle-banner { background:var(--blue-light); border:0.5px solid #B5D4F4; border-radius:var(--radius); padding:14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.settle-banner-text { font-size:13px; color:var(--blue-dark); }
+.settle-banner-text strong { font-weight:600; }
+.btn-settle { background:var(--blue-dark); color:#fff; border:none; border-radius:var(--radius-sm); padding:7px 14px; font-size:13px; font-weight:600; cursor:pointer; flex-shrink:0; }
+.job-card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:10px; }
+.job-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; }
+.job-title { font-size:15px; font-weight:600; }
+.job-meta { font-size:12px; color:var(--text-2); margin-top:3px; line-height:1.5; }
+.job-tag { background:var(--green-light); color:var(--green-dark); font-size:11px; font-weight:600; padding:2px 8px; border-radius:99px; flex-shrink:0; }
+.job-pay { font-size:12px; color:var(--text-2); margin-top:8px; padding-top:8px; border-top:0.5px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.job-pay-hi { font-size:13px; font-weight:700; color:var(--green-dark); }
+.btn-apply { background:var(--green); color:#fff; border:none; border-radius:var(--radius-sm); padding:8px; font-size:13px; font-weight:600; cursor:pointer; margin-top:10px; width:100%; }
+.applied-tag { text-align:center; font-size:12px; color:var(--text-3); margin-top:10px; display:flex; align-items:center; justify-content:center; gap:4px; }
+.approved-tag { text-align:center; font-size:12px; color:var(--green-dark); font-weight:600; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:4px; }
+
+/* 알바배정 */
+.slot-card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:10px; }
+.slot-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.slot-title { font-size:15px; font-weight:600; }
+.slot-meta { font-size:12px; color:var(--text-2); margin-top:3px; line-height:1.5; }
+.slot-actions { display:flex; gap:6px; flex-shrink:0; }
+.btn-edit { background:var(--blue-light); color:var(--blue-dark); border:none; border-radius:6px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer; }
+.slot-members { display:flex; flex-wrap:wrap; gap:6px; padding-top:10px; border-top:0.5px solid var(--border); }
+.member-chip { background:var(--green-light); color:var(--green-dark); font-size:12px; font-weight:600; padding:4px 10px; border-radius:99px; }
+.slot-empty-members { font-size:12px; color:var(--text-3); padding-top:10px; border-top:0.5px solid var(--border); }
+.assign-row { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:0.5px solid var(--border); cursor:pointer; }
+.assign-row:last-child { border-bottom:none; }
+.assign-row input[type="checkbox"] { width:18px; height:18px; accent-color:var(--green); cursor:pointer; flex-shrink:0; }
+.assign-row span { font-size:14px; }
+
+/* ADMIN */
+.admin-section { margin-bottom:1.2rem; }
+.admin-h { font-size:14px; font-weight:600; color:var(--text-2); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.admin-h svg { width:15px; height:15px; stroke:var(--text-2); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.admin-card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.admin-row { display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:0.5px solid var(--border); }
+.admin-row:last-child { border-bottom:none; }
+.admin-info { flex:1; min-width:0; }
+.admin-name { font-size:14px; font-weight:500; }
+.admin-sub { font-size:12px; color:var(--text-3); margin-top:1px; }
+.admin-actions { display:flex; gap:6px; flex-shrink:0; }
+.btn-ok { background:var(--green-light); color:var(--green-dark); border:none; border-radius:6px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+.btn-deny { background:var(--orange-light); color:var(--orange-dark); border:none; border-radius:6px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+.btn-del { background:var(--red-light); color:var(--red-dark); border:none; border-radius:6px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+.chip { font-size:11px; padding:3px 8px; border-radius:99px; font-weight:600; }
+.chip-approved { background:var(--green-light); color:var(--green-dark); }
+.chip-denied { background:var(--orange-light); color:var(--orange-dark); }
+
+/* MODAL */
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+.modal-bg.open { display:flex; }
+.modal { background:var(--surface); border-radius:18px; padding:1.5rem; width:100%; max-width:360px; max-height:90vh; overflow-y:auto; }
+.modal h3 { font-size:16px; font-weight:700; margin-bottom:1rem; }
+.modal .field { margin-bottom:10px; }
+.modal-actions { display:flex; gap:8px; margin-top:1rem; }
+.btn-cancel { flex:1; padding:10px; background:var(--bg); border:none; border-radius:var(--radius-sm); font-size:14px; cursor:pointer; color:var(--text-2); font-weight:500; }
+.btn-confirm { flex:2; padding:10px; background:var(--green); color:#fff; border:none; border-radius:var(--radius-sm); font-size:14px; font-weight:600; cursor:pointer; }
+.btn-confirm.danger { background:#E24B4A; }
+
+/* 정산 테이블 */
+.settle-table { width:100%; border-collapse:collapse; font-size:13px; margin:10px 0; }
+.settle-table th { text-align:left; color:var(--text-3); font-weight:500; padding:6px 4px; border-bottom:0.5px solid var(--border); }
+.settle-table td { padding:8px 4px; border-bottom:0.5px solid var(--border); }
+.settle-table tr:last-child td { border-bottom:none; }
+.settle-total { background:var(--bg); border-radius:var(--radius-sm); padding:10px 12px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; margin-top:8px; }
+
+/* TOAST */
+.toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px); background:#1a1a1a; color:#fff; padding:10px 18px; border-radius:99px; font-size:13px; opacity:0; pointer-events:none; transition:all 0.25s; z-index:300; white-space:nowrap; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+@media (prefers-color-scheme:dark){:root{--bg:#121513;--surface:#1c211e;--border:rgba(255,255,255,.1);--border-md:rgba(255,255,255,.2);--text:#ecefed;--text-2:#a3aca6;--text-3:#7d8780;--green-light:#173a2e;--green-dark:#6fd3b0;--orange-light:#3d2218;--orange-dark:#f29a7b;--red-light:#3d1c1c;--red-dark:#f09595;--blue-light:#16293d;--blue-dark:#8bbcf0}.field input:focus{background:var(--surface)}.toast{background:#ecefed;color:#121513}}
+:root{box-sizing:border-box}.topbar{padding-top:env(safe-area-inset-top,0px);height:auto;min-height:52px}.bottom-nav{padding-bottom:env(safe-area-inset-bottom,0px)}
+.who{font-size:12px;padding:5px 6px;border:.5px solid var(--border-md);border-radius:8px;background:var(--bg);color:var(--text)}
+.sm{width:76px;padding:5px;border:.5px solid var(--border-md);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.pending-box button{color:var(--text-2)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script></head><body>
+<!-- AUTH -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      </div>
+      <h1>알바부족</h1>
+      <p>함께 일하고, 함께 모으고, 함께 떠나요</p>
+    </div>
+    <div id="authTabs" class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">로그인</button>
+      <button class="auth-tab" onclick="switchTab('signup')">회원가입</button>
+    </div>
+    <div id="loginForm">
+      <div class="field"><label>이메일</label><input type="email" id="loginId" placeholder="example@gmail.com"></div>
+      <div class="field"><label>비밀번호</label><input type="password" id="loginPw" placeholder="비밀번호 입력"></div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn-primary" onclick="doLogin()" style="margin-top:12px;">로그인</button>
+    </div>
+    <div id="signupForm" style="display:none;">
+      <div class="field"><label>이름</label><input type="text" id="regName" placeholder="본명 입력"></div>
+      <div class="field"><label>이메일</label><input type="email" id="regId" placeholder="example@gmail.com"></div>
+      <div class="field"><label>비밀번호</label><input type="password" id="regPw" placeholder="6자 이상"></div>
+      <div class="field"><label>가입 유형</label><select id="regType"><option value="member">부족원 (리더 승인 필요)</option><option value="customer">고객</option></select></div>
+      <div class="auth-error" id="signupError"></div>
+      <button class="btn-primary" onclick="doSignup()" style="margin-top:12px;">가입 신청</button>
+      <div class="auth-notice">⚡ 부족원은 가입 신청 후 리더의 승인을 받아야 이용할 수 있어요. 고객은 바로 이용할 수 있어요.</div>
+    </div>
+    <div id="pendingForm" style="display:none;" class="pending-box">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F0C040" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <h2>승인 대기 중</h2>
+      <p>리더가 가입 신청을 확인 중이에요.<br>승인되면 바로 이용할 수 있어요!</p>
+      <button onclick="doLogout()">← 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="appWrap"><div class="topbar"><div class="topbar-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg> 알바부족</div><div class="topbar-right"><div class="user-badge" id="badge"></div><button class="logout-btn" onclick="doLogout()">로그아웃</button></div></div>
+<div class="main-content" id="mc"></div><div class="bottom-nav" id="bn"></div></div>
+<div class="modal-bg" id="mb"><div class="modal" id="md"></div></div><div class="toast" id="toast"></div>
+<script>
+const IC={"dash": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z\"/><path d=\"M9 21V12h6v9\"/></svg>", "yd": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M14.5 9a2.5 2.5 0 0 0-5 0c0 3 5 3 5 6a2.5 2.5 0 0 1-5 0\"/><path d=\"M12 6.5v1M12 16.5v1\"/></svg>", "assign": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><line x1=\"16\" y1=\"2\" x2=\"16\" y2=\"6\"/><line x1=\"8\" y1=\"2\" x2=\"8\" y2=\"6\"/><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"/></svg>", "admin": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg>", "requests": "<svg viewBox=\"0 0 24 24\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg>"};
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const td=()=>new Date().toISOString().slice(0,10),ym=td().slice(0,7);
+const D={rate:8000,nid:20,users:[],tx:[],jobs:[],slots:[],reqs:[]};
+let me=null,pg='dash',ctype='instant',csent=null;
+const U=id=>D.users.find(x=>x.id===id)||{name:'알 수 없음'},cur=()=>U(me),isL=()=>cur().role==='leader';
+const RN={leader:'리더',member:'부족원',customer:'고객'};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+function openM(h){$('md').innerHTML=h;$('mb').classList.add('open')}function closeM(){$('mb').classList.remove('open')}
+function go(p){pg=p;render()}
+function render(){const u=cur();
+$('badge').innerHTML=esc(u.name)+(isL()?' <span class="leader-badge">리더</span>':'');
+if(u.role==='customer'){$('mc').innerHTML=custView(u);$('bn').style.display='none';return}
+$('bn').style.display='flex';
+const tabs=[['dash','홈']];if(isL()||u.pocket)tabs.push(['yd','용돈부족']);tabs.push(['assign','알바배정']);if(isL())tabs.push(['requests','고객신청'],['admin','관리']);
+if(!tabs.some(t=>t[0]===pg))pg='dash';
+$('mc').innerHTML={dash:dash,yd:yd,assign:assign,requests:requests,admin:admin}[pg]();
+$('bn').innerHTML=tabs.map(([k,n])=>`<button class="nav-item ${k===pg?'active':''}" onclick="go('${k}')">${IC[k]}${n}</button>`).join('')}
+/* 홈 */
+function dash(){const m=D.tx.filter(t=>t.date.startsWith(ym)),s=k=>m.filter(t=>t.t===k).reduce((a,t)=>a+t.amt,0),bal=D.tx.reduce((a,t)=>a+(t.t==='in'?t.amt:-t.amt),0);
+const feed=[...D.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,8).map(t=>`<div class="feed-row"><div class="feed-ico ${t.t}"><b style="color:var(--${t.t==='in'?'green':'orange'}-dark)">${t.t==='in'?'+':'−'}</b></div><div class="feed-text"><div class="feed-desc">${esc(t.desc)}</div><div class="feed-date">${t.date}</div></div><div class="feed-amt ${t.t}">${t.t==='in'?'+':'-'}${fmt(t.amt)}</div>${isL()?`<button class="btn-del" onclick="delTx(${t.id})">삭제</button>`:''}</div>`).join('')||'<div class="empty-state">내역이 없어요</div>';
+return `<div class="section-label" style="margin-top:0">이번 달</div><div class="cards-row"><div class="metric-card"><div class="mc-label">수입</div><div class="mc-value green">${fmt(s('in'))}</div></div><div class="metric-card"><div class="mc-label">지출</div><div class="mc-value orange">${fmt(s('out'))}</div></div><div class="metric-card"><div class="mc-label">공금 잔액</div><div class="mc-value">${fmt(bal)}</div></div></div>`+
+(isL()?`<div class="section-label">내역 추가</div><div class="tx-add-card"><div class="tx-row"><div class="field" style="margin:0"><label>금액 (원)</label><input type="number" id="ta" placeholder="예) 50000"></div><div class="field" style="margin:0"><label>날짜</label><input type="date" id="tdt" value="${td()}"></div></div><div class="field" style="margin:8px 0 10px"><label>내용</label><input type="text" id="tdsc" placeholder="예) 5월달 두유 비용"></div><div class="tx-row"><button class="btn-tx in" onclick="addTx('in')">+ 수입 추가</button><button class="btn-tx out" onclick="addTx('out')">− 지출 추가</button></div></div>`:'')+
+`<div class="section-label">최근 내역</div><div class="feed-wrap">${feed}</div><div class="section-label">연간 수입 통계</div><div class="stats-card">${donut()}</div>`}
+function donut(){const inc=D.tx.filter(t=>t.t==='in'&&t.date.slice(0,4)===ym.slice(0,4)),tot=inc.reduce((a,t)=>a+t.amt,0),by={};inc.forEach(t=>by[t.desc]=(by[t.desc]||0)+t.amt);
+const cols=['#1D9E75','#D85A30','#185FA5','#EF9F27','#7F77DD'],C=2*Math.PI*70,e=Object.entries(by).sort((a,b)=>b[1]-a[1]);let off=0;
+const arcs=e.map(([k,v],i)=>{const l=v/tot*C,r=`<circle cx="90" cy="90" r="70" fill="none" stroke="${cols[i%5]}" stroke-width="28" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}"/>`;off+=l;return r}).join('');
+return `<div class="donut-wrap"><svg class="donut-svg" viewBox="0 0 180 180"><circle cx="90" cy="90" r="70" fill="none" stroke="var(--bg)" stroke-width="28"/>${arcs}</svg><div class="donut-center"><div class="donut-center-label">연간 총수입</div><div class="donut-center-value">${fmt(tot)}</div></div></div><div class="donut-legend">${e.map(([k,v],i)=>`<div class="legend-row"><span class="legend-dot" style="background:${cols[i%5]}"></span><span class="legend-name">${esc(k)}</span><span class="legend-pct">${Math.round(v/tot*100)}%</span><span class="legend-amt">${fmt(v)}</span></div>`).join('')||'<div class="empty-state">수입이 없어요</div>'}</div>`}
+/* 용돈부족 */
+function pendingPay(){const m={};D.jobs.filter(j=>!j.settled).forEach(j=>j.apps.filter(a=>a.s==='approved').forEach(a=>m[a.u]=(m[a.u]||0)+j.hours*j.pay));return m}
+function yd(){const u=cur(),pp=pendingPay(),tot=Object.values(pp).reduce((a,b)=>a+b,0);
+return `<div class="page-header"><div class="page-title">용돈부족</div>${isL()?`<button class="btn-add" onclick="jobModal()">+ 알바 올리기</button>`:''}</div>`+
+(isL()&&tot?`<div class="settle-banner"><div class="settle-banner-text">정산 전 기록이 있어요.<br><strong>정산</strong>하면 공금에서 지출 처리돼요.</div><button class="btn-settle" onclick="settleModal()">정산하기</button></div>`:'')+
+(!isL()?`<div class="metric-card" style="margin-bottom:12px"><div class="mc-label">내 정산 예정액</div><div class="mc-value green">${fmt(pp[u.id]||0)}</div></div>`:'')+
+(D.jobs.map(j=>{const mine=j.apps.find(a=>a.u===u.id);let act='';
+if(!isL())act=j.settled?'':mine?(mine.s==='approved'?'<div class="approved-tag">✓ 승인됐어요</div>':mine.s==='denied'?'<div class="applied-tag">선정되지 않았어요</div>':'<div class="applied-tag">신청 완료 · 리더 승인 대기</div>'):`<button class="btn-apply" onclick="apply(${j.id})">신청하기</button>`;
+return `<div class="job-card"><div class="job-card-top"><div><div class="job-title">${esc(j.name)}</div><div class="job-meta">${esc(j.place||'')}<br>${j.date} · ${j.hours}시간</div></div><span class="job-tag">${j.settled?'정산 완료':'모집 중'}</span></div><div class="job-pay"><span>시간당 ${fmt(j.pay)}${isL()?' · 신청 '+j.apps.length+'명':''}</span><span class="job-pay-hi">${fmt(j.pay*j.hours)}</span></div>${act}${isL()&&!j.settled?`<button class="btn-del" style="margin-top:10px" onclick="delJob(${j.id})">삭제</button>`:''}</div>`}).join('')||'<div class="empty-state">올라온 알바가 없어요</div>')}
+function jobModal(){openM(`<h3>알바 올리기</h3><div class="field"><label>알바 이름</label><input id="jn" placeholder="예) 두유 제조"></div><div class="field"><label>장소 / 내용</label><input id="jp"></div><div class="field"><label>날짜</label><input type="date" id="jd" value="${td()}"></div><div class="field"><label>시간 수</label><input type="number" id="jh" value="1" min="1"></div><div class="field"><label>시간당 수령액 (원)</label><input type="number" id="jr" value="${D.rate}"></div><div class="modal-actions"><button class="btn-cancel" onclick="closeM()">취소</button><button class="btn-confirm" onclick="addJob()">등록</button></div>`)}
+function settleModal(){const pp=pendingPay(),tot=Object.values(pp).reduce((a,b)=>a+b,0);
+openM(`<h3>정산</h3><p style="font-size:13px;color:var(--text-2)">확인하면 아래 금액이 공금 지출로 기록돼요.</p><table class="settle-table"><tr><th>이름</th><th style="text-align:right">금액</th></tr>${Object.entries(pp).map(([k,v])=>`<tr><td>${U(k).name}</td><td style="text-align:right">${fmt(v)}</td></tr>`).join('')}</table><div class="settle-total"><span>합계</span><span>${fmt(tot)}</span></div><div class="modal-actions"><button class="btn-cancel" onclick="closeM()">취소</button><button class="btn-confirm" onclick="settle(${tot})">정산 확정</button></div>`)}
+/* 알바배정 */
+function assign(){return `<div class="page-header"><div class="page-title">알바배정</div>${isL()?`<button class="btn-add" onclick="slotModal()">+ 알바 추가</button>`:''}</div>`+(D.slots.map(s=>`<div class="slot-card"><div class="slot-top"><div><div class="slot-title">${esc(s.name)}</div><div class="slot-meta">${esc(s.sch)}<br>${esc(s.place)}</div></div>${isL()?`<div class="slot-actions"><button class="btn-edit" onclick="asgModal(${s.id})">배정</button><button class="btn-del" onclick="delSlot(${s.id})">삭제</button></div>`:''}</div>${s.mem.length?`<div class="slot-members">${s.mem.map(m=>`<span class="member-chip">${U(m).name}</span>`).join('')}</div>`:'<div class="slot-empty-members">배정된 멤버가 없어요</div>'}</div>`).join('')||'<div class="empty-state">등록된 알바가 없어요</div>')}
+function slotModal(){openM(`<h3>알바 추가</h3><div class="field"><label>알바 이름</label><input id="sn" placeholder="예) 두유 제조"></div><div class="field"><label>요일 / 시간</label><input id="ss" placeholder="예) 매주 월·목 오후 2시"></div><div class="field"><label>장소 / 내용</label><input id="sp"></div><div class="modal-actions"><button class="btn-cancel" onclick="closeM()">취소</button><button class="btn-confirm" onclick="addSlot()">등록</button></div>`)}
+function asgModal(id){const s=D.slots.find(x=>x.id===id);openM(`<h3>멤버 배정</h3><div style="border:.5px solid var(--border);border-radius:8px">${D.users.filter(u=>u.role!=='customer'&&u.ok).map(u=>`<label class="assign-row"><input type="checkbox" value="${u.id}" ${s.mem.includes(u.id)?'checked':''}><span>${u.name}</span></label>`).join('')}</div><div class="modal-actions"><button class="btn-cancel" onclick="closeM()">취소</button><button class="btn-confirm" onclick="saveAsg(${id})">배정 저장</button></div>`)}
+/* 고객신청 (리더) */
+function reqRow(r){return `<div class="admin-row"><div class="admin-info"><div class="admin-name">${esc(r.content)}</div><div class="admin-sub">${U(r.cust).name}${r.type==='instant'?' · '+r.date+' '+r.time:''}</div></div><div class="admin-actions" style="flex-wrap:wrap;justify-content:flex-end">${r.st==='new'?`<button class="btn-ok" onclick="rq(${r.id})">확인</button>`:''}${r.type==='instant'&&!r.posted?`<button class="btn-edit" onclick="post(${r.id})">공고</button>`:''}${r.paid?'<span class="chip chip-approved">입금 완료</span>':`<input type="number" class="sm" id="a${r.id}" placeholder="입금액"><button class="btn-ok" onclick="pay(${r.id})">입금</button>`}</div></div>`}
+function requests(){const f=t=>D.reqs.filter(r=>r.type===t).map(reqRow).join('')||'<div class="empty-state">신청 내역이 없어요</div>';
+return `<div class="page-header"><div class="page-title">고객 신청</div></div><div class="admin-section"><div class="admin-h">일회성 신청 (용돈부족으로 공고 가능)</div><div class="admin-card">${f('instant')}</div></div><div class="admin-section"><div class="admin-h">정기 신청 (알바부족)</div><div class="admin-card">${f('regular')}</div></div>`}
+/* 관리 */
+function admin(){const pend=D.users.filter(u=>u.st==='pending'),mem=D.users.filter(u=>u.ok&&u.role!=='customer');
+const apps=D.jobs.flatMap(j=>j.apps.map(a=>({j,a})));
+return `<div class="page-header"><div class="page-title">관리</div></div><div class="admin-section"><div class="admin-h">가입 승인 대기</div><div class="admin-card">${pend.map(u=>`<div class="admin-row"><div class="admin-info"><div class="admin-name">${u.name}</div></div><div class="admin-actions"><button class="btn-ok" onclick="appr('${u.id}',1)">승인</button><button class="btn-deny" onclick="appr('${u.id}',0)">거절</button></div></div>`).join('')||'<div class="empty-state">대기 중인 회원이 없어요</div>'}</div></div>
+<div class="admin-section"><div class="admin-h">멤버 목록</div><div class="admin-card">${mem.map(u=>`<div class="admin-row"><div class="admin-info"><div class="admin-name">${u.name}</div><div class="admin-sub">${RN[u.role]}${u.pocket?' · 용돈부족':''}</div></div><div class="admin-actions">${u.role==='member'?`<button class="btn-edit" onclick="tg('${u.id}','pocket')">용돈부족 ${u.pocket?'끄기':'켜기'}</button>`:''}${u.id!=='L'?`<button class="${u.role==='leader'?'btn-del':'btn-ok'}" onclick="tg('${u.id}','leader')">${u.role==='leader'?'리더 해제':'리더 지정'}</button>`:''}</div></div>`).join('')}</div></div>
+<div class="admin-section"><div class="admin-h">용돈부족 신청 승인</div><div class="admin-card">${apps.map(({j,a})=>`<div class="admin-row"><div class="admin-info"><div class="admin-name">${U(a.u).name}</div><div class="admin-sub">${esc(j.name)}</div></div>${a.s==='pending'?`<div class="admin-actions"><button class="btn-ok" onclick="dec(${j.id},'${a.u}','approved')">승인</button><button class="btn-deny" onclick="dec(${j.id},'${a.u}','denied')">거절</button></div>`:`<span class="chip ${a.s==='approved'?'chip-approved':'chip-denied'}">${a.s==='approved'?'승인됨':'거절됨'}</span>`}</div>`).join('')||'<div class="empty-state">신청 내역이 없어요</div>'}</div></div>`}
+/* 고객 */
+function custView(u){const mine=D.reqs.filter(r=>r.cust===u.id),L={new:'접수',confirmed:'확인됨',done:'완료'};
+const hist=`<div class="section-label">내 신청 내역</div><div class="feed-wrap">${mine.map(r=>`<div class="feed-row"><div class="feed-text"><div class="feed-desc">${esc(r.content)}</div><div class="feed-date">${r.type==='instant'?r.date+' '+r.time:'정기'}</div></div><span class="chip chip-approved">${L[r.st]}</span></div>`).join('')||'<div class="empty-state">신청 내역이 없어요</div>'}</div>`;
+if(csent)return `<div class="pending-box"><h2>신청이 접수됐어요</h2><p><b>${esc(csent)}</b><br>담당자가 확인한 뒤 연락드릴게요.</p><button onclick="csent=null;render()">새 신청하기</button></div>`+hist;
+return `<div class="page-header"><div class="page-title">알바 신청</div></div><div class="auth-tabs"><button class="auth-tab ${ctype==='instant'?'active':''}" onclick="ctype='instant';render()">일회성 신청</button><button class="auth-tab ${ctype==='regular'?'active':''}" onclick="ctype='regular';render()">정기 신청</button></div>`+
+(ctype==='instant'?`<div class="field"><label>날짜</label><input type="date" id="cd" value="${td()}"></div><div class="field"><label>시간</label><input type="time" id="ct" value="14:00"></div><div class="field"><label>작업 내용</label><input type="text" id="cc" placeholder="예) 아이 돌봄 1시간"></div>`:`<div class="field"><label>알바 종류</label><select id="cj"><option>두유 제조</option><option>화장실 청소</option></select></div>`)+`<button class="btn-primary" onclick="sendReq()">신청하기</button>`+hist}
+/* 인증 */
+function switchTab(t){document.querySelectorAll('#authTabs .auth-tab').forEach((b,i)=>b.classList.toggle('active',(i===0)===(t==='login')));$('loginForm').style.display=t==='login'?'block':'none';$('signupForm').style.display=t==='signup'?'block':'none';['loginError','signupError'].forEach(x=>$(x).style.display='none')}
+function err(id,m){const e=$(id);e.textContent=m;e.style.display='block'}
+function showAuth(){$('authWrap').style.display=me?'none':'flex';$('appWrap').classList.toggle('visible',!!me);if(me)render()}
+/* ===== Supabase 연결 ===== */
+const SUPABASE_URL='https://uzpfpyooiylsivtmgfpe.supabase.co',SUPABASE_ANON_KEY='sb_publishable_pe8vKpGtukrxKr9eVcRIPw_iYthAL9g';
+const READY=/^https:\/\//.test(SUPABASE_URL);
+const sb=READY?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const mapP=p=>({id:p.id,name:p.name,email:p.email,role:p.role,st:p.status,ok:p.status==='approved',pocket:p.pocket});
+async function load(){const u=cur(),staff=u&&u.role!=='customer',q=t=>sb.from(t).select('*');
+const R=await Promise.all([q('profiles'),staff?q('transactions').order('date',{ascending:false}).order('id',{ascending:false}):0,staff?q('jobs').order('date',{ascending:false}):0,staff?q('applications'):0,staff?q('slots').order('id'):0,staff?q('slot_members'):0,q('customer_requests').order('id')]);
+const bad=R.find(r=>r&&r.error);if(bad)throw bad.error;
+D.users=R[0].data.map(mapP);
+if(staff){D.tx=R[1].data.map(t=>({id:t.id,t:t.type,amt:t.amount,desc:t.description,date:t.date}));
+const ap=R[3].data;D.jobs=R[2].data.map(j=>({id:j.id,name:j.title,place:j.place||'',date:j.date||'',hours:+j.hours,pay:j.pay_per_hour,settled:j.settled,apps:ap.filter(a=>a.job_id===j.id).map(a=>({u:a.user_id,s:a.status}))}));
+D.slots=R[4].data.map(x=>({id:x.id,name:x.title,sch:x.schedule||'',place:x.place||'',mem:R[5].data.filter(m=>m.slot_id===x.id).map(m=>m.user_id)}))}
+D.reqs=R[6].data.map(r=>({id:r.id,type:r.type,cust:r.customer_id,content:r.content,date:r.req_date||'',time:(r.req_time||'').slice(0,5),st:r.status,paid:r.paid,posted:r.posted}))}
+async function run(p,msg){const r=await p;if(r.error){toast('오류: '+r.error.message);return false}
+try{await load()}catch(x){toast('불러오기 오류: '+x.message)}if(msg)toast(msg);render();return true}
+function pend(){['authTabs','loginForm','signupForm'].forEach(x=>$(x).style.display='none');$('pendingForm').style.display='block'}
+async function enter(p){if(p.status==='pending'){pend();return}
+if(p.status==='denied'){await sb.auth.signOut();return err('loginError','가입이 승인되지 않았어요. 리더에게 문의해 주세요.')}
+me=p.id;D.users=[mapP(p)];pg='dash';csent=null;try{await load()}catch(x){toast('불러오기 오류: '+x.message)}showAuth()}
+async function afterAuth(id){const {data:p,error}=await sb.from('profiles').select('*').eq('id',id).single();
+if(error||!p)return err('loginError','프로필을 불러오지 못했어요.');await enter(p)}
+async function doLogin(){if(!READY)return err('loginError','SUPABASE_URL과 SUPABASE_ANON_KEY를 먼저 설정해 주세요.');
+const e=$('loginId').value.trim().toLowerCase(),p=$('loginPw').value;if(!e||!p)return err('loginError','이메일과 비밀번호를 입력해 주세요.');
+const {data,error}=await sb.auth.signInWithPassword({email:e,password:p});
+if(error)return err('loginError',/confirm/i.test(error.message)?'이메일 인증을 먼저 해 주세요.':'이메일 또는 비밀번호가 맞지 않아요.');
+$('loginPw').value='';await afterAuth(data.user.id)}
+async function doSignup(){if(!READY)return err('signupError','SUPABASE_URL과 SUPABASE_ANON_KEY를 먼저 설정해 주세요.');
+const n=$('regName').value.trim(),e=$('regId').value.trim().toLowerCase(),p=$('regPw').value,t=$('regType').value;
+if(!n||!e||!p)return err('signupError','모든 항목을 입력해 주세요.');if(!/^\S+@\S+\.\S+$/.test(e))return err('signupError','이메일 형식을 확인해 주세요.');
+if(p.length<6)return err('signupError','비밀번호는 6자 이상이어야 해요.');
+const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{name:n,role:t}}});
+if(error)return err('signupError',/registered/i.test(error.message)?'이미 가입된 이메일이에요.':'가입에 실패했어요: '+error.message);
+if(!data.session){switchTab('login');toast('가입 완료! 이메일 인증 후 로그인해 주세요');return}
+await afterAuth(data.user.id)}
+async function doLogout(){if(sb)await sb.auth.signOut();me=null;D.users=[];$('authTabs').style.display='flex';$('pendingForm').style.display='none';['regName','regId','regPw','loginId','loginPw'].forEach(x=>$(x).value='');switchTab('login');showAuth()}
+/* 장부 */
+function addTx(t){const a=+$('ta').value,d=$('tdsc').value.trim();if(!(a>0)||!d)return toast('금액과 내용을 입력해 주세요');run(sb.from('transactions').insert({type:t,amount:a,description:d,date:$('tdt').value||td(),created_by:me}),'추가했어요')}
+function delTx(id){run(sb.from('transactions').delete().eq('id',id))}
+/* 용돈부족 */
+function addJob(){const n=$('jn').value.trim();if(!n)return toast('이름을 입력해 주세요');const row={title:n,place:$('jp').value,date:$('jd').value||null,hours:+$('jh').value||1,pay_per_hour:+$('jr').value||D.rate,posted_by:me};closeM();run(sb.from('jobs').insert(row),'올렸어요')}
+function delJob(id){run(sb.from('jobs').delete().eq('id',id))}
+function apply(id){run(sb.from('applications').insert({job_id:id,user_id:me,status:'pending'}),'신청했어요')}
+function dec(jid,uid,s){run(sb.from('applications').update({status:s}).eq('job_id',jid).eq('user_id',uid))}
+async function settle(tot){const ids=D.jobs.filter(j=>!j.settled&&j.apps.some(a=>a.s==='approved')).map(j=>j.id);closeM();
+const r=await sb.from('transactions').insert({type:'out',amount:tot,description:'용돈부족 정산',date:td(),created_by:me});if(r.error)return toast('오류: '+r.error.message);
+run(sb.from('jobs').update({settled:true}).in('id',ids),'정산했어요')}
+/* 알바배정 */
+function addSlot(){const n=$('sn').value.trim();if(!n)return toast('이름을 입력해 주세요');const row={title:n,schedule:$('ss').value,place:$('sp').value,created_by:me};closeM();run(sb.from('slots').insert(row))}
+function delSlot(id){run(sb.from('slots').delete().eq('id',id))}
+async function saveAsg(id){const ids=[...document.querySelectorAll('#md input:checked')].map(c=>c.value);closeM();
+const d=await sb.from('slot_members').delete().eq('slot_id',id);if(d.error)return toast('오류: '+d.error.message);
+run(ids.length?sb.from('slot_members').insert(ids.map(u=>({slot_id:id,user_id:u}))):Promise.resolve({}))}
+/* 고객신청 */
+function rq(id){run(sb.from('customer_requests').update({status:'confirmed'}).eq('id',id))}
+async function post(id){const r=D.reqs.find(x=>x.id===id);const j=await sb.from('jobs').insert({title:r.content.slice(0,16),place:U(r.cust).name,date:r.date||td(),hours:1,pay_per_hour:D.rate,posted_by:me});if(j.error)return toast('오류: '+j.error.message);
+run(sb.from('customer_requests').update({posted:true,status:'confirmed'}).eq('id',id),'용돈부족에 공고했어요')}
+async function pay(id){const r=D.reqs.find(x=>x.id===id),a=+$('a'+id).value;if(!(a>0))return toast('입금액을 입력해 주세요');
+const t=await sb.from('transactions').insert({type:'in',amount:a,description:'고객 입금 · '+r.content.slice(0,12),date:td(),created_by:me});if(t.error)return toast('오류: '+t.error.message);
+run(sb.from('customer_requests').update({paid:true,status:'done'}).eq('id',id),'수입으로 기록했어요')}
+async function sendReq(){let c,d='',t='';if(ctype==='instant'){c=$('cc').value.trim();d=$('cd').value;t=$('ct').value;if(!c||!d||!t)return toast('날짜, 시간, 내용을 입력해 주세요')}else c=$('cj').value+' (정기)';
+const r=await sb.from('customer_requests').insert({type:ctype,customer_id:me,content:c,req_date:d||null,req_time:t||null});if(r.error)return toast('오류: '+r.error.message);
+csent=c;try{await load()}catch(x){}render()}
+/* 관리 */
+function appr(id,ok){run(sb.from('profiles').update({status:ok?'approved':'denied'}).eq('id',id))}
+function tg(id,k){const u=U(id);run(sb.from('profiles').update(k==='pocket'?{pocket:!u.pocket}:{role:u.role==='leader'?'member':'leader'}).eq('id',id))}
+/* 시작 */
+document.addEventListener('visibilitychange',()=>{if(me&&!document.hidden)load().then(render).catch(()=>{})});
+async function init(){if(!READY){showAuth();return err('loginError','SUPABASE_URL과 SUPABASE_ANON_KEY를 설정해 주세요.')}
+const {data}=await sb.auth.getSession();if(data.session)await afterAuth(data.session.user.id);else showAuth()}
+init();
+</script></body></html>
