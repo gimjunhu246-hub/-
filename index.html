@@ -316,13 +316,37 @@ function pend(){['authTabs','loginForm','signupForm'].forEach(x=>$(x).style.disp
 async function enter(p){if(p.status==='pending'){pend();return}
 if(p.status==='denied'){await sb.auth.signOut();return err('loginError','가입이 승인되지 않았어요. 리더에게 문의해 주세요.')}
 me=p.id;D.users=[mapP(p)];pg='dash';csent=null;try{await load()}catch(x){toast('불러오기 오류: '+x.message)}showAuth()}
-async function afterAuth(id){const {data:p,error}=await sb.from('profiles').select('*').eq('id',id).single();
-if(error||!p)return err('loginError','프로필을 불러오지 못했어요.');await enter(p)}
-async function doLogin(){if(!READY)return err('loginError','SUPABASE_URL과 SUPABASE_ANON_KEY를 먼저 설정해 주세요.');
-const e=$('loginId').value.trim().toLowerCase(),p=$('loginPw').value;if(!e||!p)return err('loginError','이메일과 비밀번호를 입력해 주세요.');
-const {data,error}=await sb.auth.signInWithPassword({email:e,password:p});
-if(error)return err('loginError',/confirm/i.test(error.message)?'이메일 인증을 먼저 해 주세요.':'이메일 또는 비밀번호가 맞지 않아요.');
-$('loginPw').value='';await afterAuth(data.user.id)}
+async function afterAuth(id){
+  // Auth 성공 여부와 profiles 조회 실패를 분리해서 정확한 원인을 표시합니다.
+  const {data:p,error}=await sb.from('profiles').select('*').eq('id',id).maybeSingle();
+  if(error){
+    return err('loginError',`로그인은 성공했지만 profiles 테이블 조회에 실패했어요.\n코드: ${error.code||'없음'}\n원인: ${error.message}\n해결: profiles의 RLS SELECT 정책과 사용자 id 연결을 확인해 주세요.`);
+  }
+  if(!p){
+    return err('loginError',`Supabase 로그인은 성공했지만 profiles 테이블에 이 사용자 행이 없어요.\nAuth 사용자 ID: ${id}\nprofiles.id가 auth.users.id와 같은 행이 있는지 확인해 주세요.`);
+  }
+  $('loginError').style.display='none';
+  await enter(p);
+}
+async function doLogin(){
+  if(!READY)return err('loginError','SUPABASE_URL과 SUPABASE_ANON_KEY를 먼저 설정해 주세요.');
+  const e=$('loginId').value.trim().toLowerCase(),p=$('loginPw').value;
+  if(!e||!p)return err('loginError','이메일과 비밀번호를 입력해 주세요.');
+  const btn=document.querySelector('#loginForm .btn-primary');
+  if(btn){btn.disabled=true;btn.textContent='로그인 중...';}
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email:e,password:p});
+    if(error){
+      return err('loginError',`인증 실패 (${error.status||'상태 미상'}): ${error.message}`);
+    }
+    $('loginPw').value='';
+    await afterAuth(data.user.id);
+  }catch(x){
+    err('loginError',`로그인 처리 중 예외가 발생했어요: ${x?.message||String(x)}`);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='로그인';}
+  }
+}
 async function doSignup(){if(!READY)return err('signupError','SUPABASE_URL과 SUPABASE_ANON_KEY를 먼저 설정해 주세요.');
 const n=$('regName').value.trim(),e=$('regId').value.trim().toLowerCase(),p=$('regPw').value,t=$('regType').value;
 if(!n||!e||!p)return err('signupError','모든 항목을 입력해 주세요.');if(!/^\S+@\S+\.\S+$/.test(e))return err('signupError','이메일 형식을 확인해 주세요.');
